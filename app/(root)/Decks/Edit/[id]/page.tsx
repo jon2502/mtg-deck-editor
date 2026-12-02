@@ -161,7 +161,7 @@ const page =  () => {
 
   const Checkbox = ( art:string, name:string, val:string) => {
     return  <div className='flex gap-1'>
-      <input type="checkbox" name={name} id={name} value={val}  onChange={(e) => UpdateColors(e.target.value)}/>
+      <input type="checkbox" name={name} id={name} value={val}  checked={color.includes(val)} onChange={(e) => UpdateColors(e.target.value)}/>
       <label htmlFor={name} className='flex'>
       <Image
           src={art}
