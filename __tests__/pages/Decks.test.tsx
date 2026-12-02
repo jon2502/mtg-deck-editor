@@ -20,7 +20,7 @@ jest.mock('../../context/deck_context', () => ({
   })
 }));
 
-describe('page ', () => {
+describe('decklist', () => {
   it('renders a list of deck from database', async () => {
     render( 
       <Page />
