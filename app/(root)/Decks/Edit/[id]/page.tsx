@@ -144,7 +144,6 @@ const page =  () => {
         newcolor = newcolor.replace("C","")
       }
         setColor(newcolor)
-        console.log(newcolor)
     }
     
   }
@@ -174,8 +173,8 @@ const page =  () => {
       </label>
     </div>
   }
-  console.log(color)
-  console.log(colorSearchParams)
+  console.log(deckinfo)
+  if(deckinfo.isloading == null && deckinfo.deck.length != 0){
   return (
     <section>
       <section className='flex justify-center items-center gap-[2.5%]'>
@@ -235,7 +234,13 @@ const page =  () => {
         <button onClick={save}>Save</button>
       </section>
     </section>
-  )
+  )} else {
+    return(
+      <section>
+        <h1>No deck found</h1>
+      </section>
+    )
+  }
 }
 
 export default page
