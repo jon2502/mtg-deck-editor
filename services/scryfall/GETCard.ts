@@ -9,7 +9,6 @@ export const searchCard = async (set: string, collector_number:string) => {
     }
 
     const result = await res.json();
-    console.log(result)
     //retun values we need in the application.
     return{
         art:result.image_uris?.normal ?? result.card_faces?.[0]?.image_uris?.normal,

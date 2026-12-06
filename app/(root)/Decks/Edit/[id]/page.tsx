@@ -173,7 +173,6 @@ const page =  () => {
       </label>
     </div>
   }
-  console.log(deckinfo)
   if(deckinfo.isloading == null && deckinfo.deck.length != 0){
   return (
     <section>
