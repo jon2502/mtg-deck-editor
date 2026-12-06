@@ -83,6 +83,14 @@ const mockDeck = {
 }
 
 describe('Edit deck page', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+
+    global.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      json: async () => mockDeck
+    })
+  });
   
   it('renders page', async () => {
     
