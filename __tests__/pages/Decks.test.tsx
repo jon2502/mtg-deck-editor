@@ -2,7 +2,6 @@ import '@testing-library/jest-dom'
 import { render, screen, waitFor } from '@testing-library/react'
 import Page from '@/app/(root)/Decks/page'
 import { Decksetting } from "@/context/deck_context"
-//    importDecks: jest.fn()
 
 const mockdecklists = [
   {
