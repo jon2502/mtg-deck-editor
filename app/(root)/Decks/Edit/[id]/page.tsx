@@ -93,7 +93,7 @@ const page =  () => {
       setTotalpages(0)
       setBtnamount(0)
     }
-    setCards(res.data)
+    setCards(res.data);
   }
 
   async function fetchNewPage() {

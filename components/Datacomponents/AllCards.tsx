@@ -43,7 +43,6 @@ const AllCards = ({cards}: {cards:Card[]}) => {
     y: 0
   })*/
 
-
   if (cards.length == 0 ){
     return (
       <>

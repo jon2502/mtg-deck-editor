@@ -1,0 +1,66 @@
+{
+  "_id": "testid",
+  "name": "modern dragons",
+  "format": "modern",
+  "colors": {
+    "W": 0,
+    "U": 0,
+    "B": 0,
+    "G": 0,
+    "R": 0,
+    "C": 0
+  },
+  "legality": false,
+  "updatedAt": "2026-12-05T06:45:55.643Z",
+  "deck": [
+    {
+      "categoryName": "Main Deck",
+      "cards": [
+        {
+          "count": 4,
+          "set": "puma",
+          "collector_number": "U14"
+
+        },
+        {
+          "count": 2,
+          "set": "sld",
+          "collector_number": "1972"
+        }
+      ]
+    },
+    {
+      "categoryName": "Card Advantage",
+      "cards": [
+        {
+          "count": 4,
+          "set": "j22",
+          "collector_number": "84"
+        }
+      ],
+      "parentId": "Main Deck"
+    },
+    {
+      "categoryName": "Sideboard",
+      "cards": [
+        {
+          "count": 4,
+          "set": "mid",
+          "collector_number": "358"
+        }
+      ]
+    },
+    {
+      "categoryName": "Maybeboard",
+      "cards": [
+        {
+          "count": 4,
+          "set": "fdc",
+          "collector_number": "152"
+        }
+      ]
+    }
+  ],
+  "Token": [],
+  "__v": 0
+}

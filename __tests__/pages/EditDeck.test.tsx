@@ -1,9 +1,13 @@
 import '@testing-library/jest-dom'
 import { render, screen, waitFor} from '@testing-library/react'
 import Page from '../../app/(root)/Decks/Edit/[id]/page'
+
 import { Decksetting } from '@/context/deck_context'
 import { searchCard } from '@/services/scryfall/GETCard';
 import {useParams} from 'next/navigation';
+
+import mockDeckresponse from '@/__tests__/data/mockgetdeck.json'
+import mockavailablemoderncards from '@/__tests__/data/mockavailablemoderncards.json'
 
 jest.mock('next/navigation');
 (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
@@ -43,95 +47,6 @@ jest.mock('../../services/scryfall/GETCard', () => ({
   }),
 }));
 
-const mockDeckresponse = {
-  "_id": "testid",
-  "name": "modern dragons",
-  "format": "modern",
-  "colors": {
-    "W": 0,
-    "U": 0,
-    "B": 0,
-    "G": 0,
-    "R": 0,
-    "C": 0
-  },
-  "legality": false,
-  "updatedAt": "2026-12-05T06:45:55.643Z",
-  "deck": [
-    {
-      "categoryName": "Main Deck",
-      "cards": [
-        {
-          "count": 4,
-          "set": "puma",
-          "collector_number": "U14",
-
-        },
-        {
-          "count": 2,
-          "set": "sld",
-          "collector_number": "1972",
-        }
-      ]
-    },
-    {
-      "categoryName": "Card Advantage",
-      "cards": [
-        {
-          "count": 4,
-          "set": "j22",
-          "collector_number": "84",
-        }
-      ],
-      "parentId": "Main Deck"
-    },
-    {
-      "categoryName": "Sideboard",
-      "cards": [
-        {
-          "count": 4,
-          "set": "mid",
-          "collector_number": "358",
-        }
-      ]
-    },
-    {
-      "categoryName": "Maybeboard",
-      "cards": [
-        {
-          "count": 4,
-          "set": "fdc",
-          "collector_number": "152",
-        }
-      ]
-    }
-  ],
-  "Token": [],
-  "__v": 0
-}
-
-const mockAvailableCards = {
-  object: 'list',
-  total_cards: 2,
-  has_more: false,
-  data: [
-    {
-      id: 'card1',
-      name: 'Lightning Bolt',
-      image_uris: {
-        normal: 'https://example.com/lightning-bolt.jpg',
-      },
-    },
-    {
-      id: 'card2',
-      name: 'Dragon',
-      image_uris: {
-        normal: 'https://example.com/dragon.jpg',
-      },
-    },
-  ],
-};
-
 
 describe('Edit deck page', () => {
   beforeEach(() => {
@@ -149,12 +64,12 @@ describe('Edit deck page', () => {
         });
       }
       if (url.includes('api.scryfall.com/cards/search')) {
-    return Promise.resolve({
-      ok: true,
-      status: 200,
-      json: async () => mockAvailableCards
-    });
-  }
+        return Promise.resolve({
+          ok: true,
+          status: 200,
+          json: async () => mockavailablemoderncards
+        });
+      }
         throw new Error(`Unexpected fetch URL: ${url}`);
     })
 
@@ -174,7 +89,7 @@ describe('Edit deck page', () => {
   });
 
   await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalled()
+      expect(global.fetch).toHaveBeenCalledTimes(2)
     })
 
   })
