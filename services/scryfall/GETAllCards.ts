@@ -3,7 +3,7 @@ interface SearchParams {
   name?: string;
   format?: string; // e.g. 'standard', 'modern'
   color?: string;
-  colorSearchParams: string
+  colorSearchParams?: string
   page?: number;
   totalpages?: number;
 }
