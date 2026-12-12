@@ -3,6 +3,8 @@ import { render, screen, waitFor} from '@testing-library/react'
 import Page from '../../app/(root)/Decks/Edit/[id]/page'
 
 import { Decksetting } from '@/context/deck_context'
+import { Overlaysetting } from '@/context/overlay_context'
+
 import { searchCard } from '@/services/scryfall/GETCard';
 import {useParams} from 'next/navigation';
 
@@ -10,7 +12,6 @@ import mockDeckresponse from '@/__tests__/data/mockgetdeck.json'
 import mockavailablemoderncards from '@/__tests__/data/mockavailablemoderncards.json'
 
 jest.mock('next/navigation');
-(useParams as jest.Mock).mockReturnValue({ id: 'testid' });
 
 jest.mock('../../services/scryfall/GETCard', () => ({
   searchCard: jest.fn(  async (set, collector_number) => {
@@ -54,7 +55,7 @@ describe('Edit deck page', () => {
   });
   
   it('renders page', async () => {
-
+    (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
     global.fetch = jest.fn().mockImplementation((url) => {
       if (url.includes('localhost:3500/Deck/')) {
         return Promise.resolve({
@@ -73,10 +74,14 @@ describe('Edit deck page', () => {
         throw new Error(`Unexpected fetch URL: ${url}`);
     })
 
+    const mockImportDeck = jest.fn().mockResolvedValue(undefined)
+
   render(
+    <Overlaysetting>
     <Decksetting>
       <Page />
     </Decksetting>
+    </Overlaysetting>
   );
   
 
@@ -93,5 +98,38 @@ describe('Edit deck page', () => {
     })
 
   })
+
+  it("no deck found", async () => {
+    (useParams as jest.Mock).mockReturnValue({ id: 'falseID' });
+
+    global.fetch = jest.fn().mockResolvedValue({
+        ok: false,
+        status: 404,
+        json: async () => ({
+          error: true,
+          type: 404,
+          message: 'Deck not found',
+          details: `No deck exists with ID: falseID`
+        })
+    })
+
+    render(
+      <Overlaysetting>
+      <Decksetting>
+        <Page />
+      </Decksetting>
+      </Overlaysetting>
+    );
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalled()
+    })
+    await waitFor(() => {
+      expect(screen.getByText('404 Deck not found')).toBeInTheDocument();
+      expect(screen.getByText('No deck exists with ID: falseID')).toBeInTheDocument();
+
+    });
+  })
+  
 
 })

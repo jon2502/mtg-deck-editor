@@ -21,3 +21,10 @@ export interface card {
     art:string;
     oracleid:string;
 }
+
+export interface ApiError {
+    error: boolean;
+    type: number;
+    message: string;
+    details: string;
+}

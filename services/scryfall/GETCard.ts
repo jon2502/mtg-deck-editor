@@ -12,7 +12,7 @@ export const searchCard = async (set: string, collector_number:string) => {
     //retun values we need in the application.
     return{
         art:result.image_uris?.normal ?? result.card_faces?.[0]?.image_uris?.normal,
-        oracleid:result.oracle_id
+        oracleid:result?.oracle_id ?? result.card_faces?.[0]?.oracle_id
     }
     
     

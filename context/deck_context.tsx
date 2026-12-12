@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useContext, useState } from 'react'
-import {Deckinfo, category} from "@/global"
+import {Deckinfo, category, ApiError} from "@/global"
 import {searchCard} from "@/services/scryfall/GETCard"
 
 
@@ -8,7 +8,7 @@ interface DeckContextType {
     decklist: Deckinfo[];
     deckinfo: Deckinfo;
     importDecks: () => void;
-    importDeck: (id:string) => void;
+    importDeck: (id:string)  => void;
     resetDeck: () => void;
     addCategory:(categoryName: string, parentId: string) => void;
     deleteCategory: (index:number) => void;
@@ -66,16 +66,29 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
             card.set == cardInDeck.set && card.collector_number == cardInDeck.collector_number
         )
 
+       if (exists) {
         return {
             ...category,
-            cards: exists
-            ? category.cards.map((cardInDeck)=>
-                card.set == cardInDeck.set && card.collector_number == cardInDeck.collector_number
-                ? {...cardInDeck, count:cardInDeck.count + card.count }
-                : cardInDeck
-            )
-            :[...category.cards, card]
+            cards: category.cards.map(cardInDeck => {
+                if (
+                    card.set === cardInDeck.set &&
+                    card.collector_number === cardInDeck.collector_number
+                ) {
+                    return {
+                        ...cardInDeck,
+                        count: cardInDeck.count + card.count
+                    }
+                }
+
+                return cardInDeck
+            })
         }
+    }
+
+    return {
+        ...category,
+        cards: [...category.cards, card]
+    }
     }
 
     //generate card settings
@@ -98,10 +111,14 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
     }
 
     //imports a single deck
-    async function importDeck(id: string) {
+    async function importDeck(id: string): Promise<ApiError | undefined> {
         //fetch deck
         try{
             const response = await fetch (`http://localhost:3500/Deck/${id}`)
+            if (!response.ok) {
+                const error = await response.json();
+                throw error;
+            }
             const deck = await response.json()
             //wait for all categories to be done
             const deckExtraInfo = await Promise.all(
@@ -121,13 +138,13 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
                 }))
             )
             // set the deck state once with all the additional data
-            setDeckinfo({...deck, deck:deckExtraInfo})
-            return deck.format
-        } catch {
+            setDeckinfo({...deck, deck:deckExtraInfo})            
+        } catch(error)  {
             setDeckinfo(prev => ({
             ...prev,
                 isloading: false
             }));
+            return error as ApiError
         }
     }
 
@@ -194,7 +211,6 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
     async function addCard(count:number, categoryIndex:number, set:string, collectorNumber:string){
     
         const addedCard = await generatecard(count, set, collectorNumber)
-        
         setDeckinfo(
             currentdeck => ({
                 ...currentdeck,

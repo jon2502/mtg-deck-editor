@@ -7,6 +7,8 @@ import { useParams } from 'next/navigation'
 import Deck from '@/components/Datacomponents/Deck'
 import { useState, useEffect, useRef } from 'react'
 import { searchCards } from '@/services/scryfall/GETAllCards'
+import {ApiError} from "@/global"
+
 
 const page =  () => {
   const {toggleOverlaySettings} = useOverlayContext()
@@ -22,17 +24,26 @@ const page =  () => {
   const [color, setColor] = useState('')
   const [colorSearchParams, setColorSearchParams] = useState('=')
   const [cardTypes, setCardTypes] = useState<string[]>([])
+  
 
   
   const [cards, setCards] = useState([])
 
   const [saved, setSaved]= useState(false)
+  const [error, setError] = useState<ApiError | undefined>(undefined)
 
   const params = useParams<{ id: string}>()
   
   
   useEffect(() =>{
-    importDeck(params.id)
+    const fetchDeck = async () => {
+        const response = await importDeck(params.id)
+
+        if (response !== undefined) {
+            setError(response)
+        }
+    }
+    fetchDeck()
   },[])
 
   useEffect(()=>{
@@ -173,7 +184,16 @@ const page =  () => {
       </label>
     </div>
   }
-  if(deckinfo.isloading == null && deckinfo.deck.length != 0){
+  
+  if(deckinfo.isloading === true){
+    return (
+        <section>
+            <h1>Loading deck...</h1>
+        </section>
+    )
+  }
+
+  if(error === undefined){
   return (
     <section>
       <section className='flex justify-center items-center gap-[2.5%]'>
@@ -221,9 +241,7 @@ const page =  () => {
       </section>
       <section className='flex justify-center items-center gap-[2.5%]'>
         <div className='w-[45%] h-[75vh] overflow-auto overflow-x-hidden pr-3'>
-          {!deckinfo.isloading &&
             <AllCards cards={cards}/>
-          }
         </div>
         <div className='w-[45%] h-[75vh] overflow-auto overflow-x-hidden pr-3'>
             <Deck/>
@@ -236,7 +254,8 @@ const page =  () => {
   )} else {
     return(
       <section>
-        <h1>No deck found</h1>
+        <h1>{error.type} {error.message}</h1>
+        <h3>{error.details}</h3>
       </section>
     )
   }

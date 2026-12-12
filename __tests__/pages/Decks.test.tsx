@@ -3,18 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import Page from '@/app/(root)/Decks/page'
 import { Decksetting } from "@/context/deck_context"
 
-const mockdecklists = [
-  {
-    "_id": "1",
-    "name": "test",
-    "format": "standard"
-  },
-  {
-    "_id": "2",
-    "name": "commanderdeck",
-    "format": "commander"
-  }
-]
+import mockdecklists from '@/__tests__/data/mocklistofdecks.json'
 
 
 
