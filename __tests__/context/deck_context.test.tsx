@@ -43,10 +43,47 @@ const mockAddedToDeckexisting = {
             count: card.count + 2 }
         : card
         )
-    })
-        
-    )
-    
+    }))
+}
+
+const mockAddCategory = {
+    ...mockDeck,
+    deck: [...mockDeck.deck.toSpliced(3, 0, {
+            categoryName: "card advantage",
+            cards: [],
+            parentId: "Sideboard",
+        })]
+    }
+const mockDeleteCategory = {
+    ...mockDeck,
+    deck: mockDeck.deck.map((category, index) => 
+        index === 0
+            ? {
+                ...category,
+                cards: [...category.cards,
+                {
+                    count: 4,
+                    set: "j22",
+                    collector_number: "84",
+                    art: "https://cards.scryfall.io/normal/front/5/c/5c3b2cb7-06a3-4c2e-9684-480b0e4c005f.jpg?1783919160",
+                    oracleid: "1cb0610b-a731-42c2-b93f-0a29f63cebf4"
+                }]}
+            : category
+    ).filter((category, index) => index !== 1)
+}
+
+const mockUpdateCard = {
+    ...mockDeck,
+    deck: mockDeck.deck.map((category, index) => ({
+        ...category,
+        cards:category.cards.map((card)=>
+        card.set === "sld" && card.collector_number === "1972"
+        ? {...card, 
+            collector_number: "1269"
+        }
+        : card
+        )
+    }))
 }
 
 jest.mock('../../services/scryfall/GETCard', () => ({
@@ -146,6 +183,33 @@ describe('Deck Context', () => {
         expect(result.current.deckinfo).toEqual(mockDeck)
     })
 
+    test('importdeck found no deck should set isloading to false', async () => {        
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: false,
+            status: 404,
+            json: async () => ({
+                error: true,
+                type: 404,
+                message: 'Deck not found',
+                details: `No deck exists with ID: falseID`
+            })
+        })
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('falseid')
+        })
+
+        expect(result.current.deckinfo).toEqual(({
+            name: "",
+            format: "",
+            color: "",
+            _id: "",
+            deck: [],
+            isloading: false
+        }))
+    })
+
     test('import then add to deck', async () => {        
         global.fetch = jest.fn().mockResolvedValue({
             ok: true,
@@ -188,10 +252,45 @@ describe('Deck Context', () => {
             result.current.addCard(2, 0, 'sld', '1972')
         })
 
-
         expect(result.current.deckinfo).toEqual(mockAddedToDeckexisting)
+    })
 
+    test('add category to deck', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => mockDeckresponse
+        })
 
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('testid')
+        })
+
+        await act(async () => {
+            result.current.addCategory("card advantage","Sideboard")
+        })
+        expect(result.current.deckinfo).toEqual(mockAddCategory)
+    })
+
+    test('delete category from deck', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => mockDeckresponse
+        })
+
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('testid')
+        })
+
+        await act(async () => {
+            result.current.deleteCategory(1)
+        })
+        expect(result.current.deckinfo).toEqual(mockDeleteCategory)
     })
 
 })

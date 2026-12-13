@@ -176,9 +176,9 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
         )
     }
 
-    async function moveCategory() {
+    /*async function moveCategory() {
         return null
-    }
+    }*/
 
     // delete a sub category and move its content to its parent main category
     async function deleteCategory(index:number) {
