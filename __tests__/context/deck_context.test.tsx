@@ -26,7 +26,7 @@ const mockAddedToDeck = {
               collector_number: "88",
               art: "https://cards.scryfall.io/normal/front/0/8/08a0de62-6e9f-4ee9-9d8d-ee6f6a115307.jpg?1783934576",
               oracleid: "51926430-b98a-424d-9347-c36938132825",
-            },
+            }
           ],
         }
       : category
@@ -54,6 +54,7 @@ const mockAddCategory = {
             parentId: "Sideboard",
         })]
     }
+
 const mockDeleteCategory = {
     ...mockDeck,
     deck: mockDeck.deck.map((category, index) => 
@@ -72,19 +73,57 @@ const mockDeleteCategory = {
     ).filter((category, index) => index !== 1)
 }
 
-const mockUpdateCard = {
+const mockMoveUpdateCard = {
     ...mockDeck,
-    deck: mockDeck.deck.map((category, index) => ({
-        ...category,
-        cards:category.cards.map((card)=>
+    deck: mockDeck.deck.map((category, index) => 
+        index === 2
+        ? {
+            ...category,
+            cards: [...category.cards,
+            {
+              count: 4,
+              set: "sld",
+              collector_number: "1269",
+              art: "https://cards.scryfall.io/normal/front/e/1/e169b04a-d799-4693-999e-114dd085b378.jpg?1783916631",
+              oracleid: "51926430-b98a-424d-9347-c36938132825",
+            }]}
+        : {
+            ...category,
+            cards: category.cards.filter((card)=>  !(
+                            card.set === "sld" &&
+                            card.collector_number === "1972"
+                        ))
+        }
+)}
+
+const mockUpdateCard = {
+...mockDeck,
+deck: mockDeck.deck.map((category, index) => ({
+    ...category,
+    cards:category.cards.map((card)=>
         card.set === "sld" && card.collector_number === "1972"
-        ? {...card, 
-            collector_number: "1269"
+        ? {
+            ...card,
+            count: 4,
+            collector_number: "1269",
+            art: "https://cards.scryfall.io/normal/front/e/1/e169b04a-d799-4693-999e-114dd085b378.jpg?1783916631",
+            oracleid: "51926430-b98a-424d-9347-c36938132825",
         }
         : card
-        )
-    }))
-}
+    )
+}))}
+
+const mockDeleteCard = {
+...mockDeck,
+deck: mockDeck.deck.map((category, index) => ({
+
+        ...category,
+        cards: category.cards.filter((card)=>  !(
+                        card.set === "sld" &&
+                        card.collector_number === "1972"
+                    ))
+    
+}))}
 
 jest.mock('../../services/scryfall/GETCard', () => ({
     searchCard: jest.fn(  async (set, collector_number) => {
@@ -98,6 +137,12 @@ jest.mock('../../services/scryfall/GETCard', () => ({
         return {
         art: "https://cards.scryfall.io/normal/front/4/3/434a3cb4-7226-4909-a8cc-ccc7783ab572.jpg?1783907461",
         oracleid: "5ff89859-ddfd-48e5-8423-57b3956173ac"
+        };
+
+    if (set === "sld" && collector_number === "1269")
+        return {
+            art: "https://cards.scryfall.io/normal/front/e/1/e169b04a-d799-4693-999e-114dd085b378.jpg?1783916631",
+            oracleid: "51926430-b98a-424d-9347-c36938132825",
         };
 
     if (set === 'j22' && collector_number === '84')
@@ -141,8 +186,22 @@ describe('Deck Context', () => {
         )
     })
 
+    test('should execute all default context functions', () => {
+    const { result } = renderHook(() => useDeck());
+
+    result.current.importDecks();
+    result.current.importDeck("test");
+    result.current.resetDeck();
+    result.current.addCategory("Test", "123");
+    result.current.deleteCategory(0);
+    result.current.addCard(1, 0, "sld", "1972");
+    result.current.updateCard(1, 0, 0, "sld", "sld", "1972", "1269");
+    result.current.removeCard(0, "sld", "1972");
+});
+
     test('should have an empty initial deck list', () => {
         const { result } = renderHook(() => useDeck(), { wrapper })
+        
         expect(result.current.deckinfo).toEqual({
             name: "",
             format: "",
@@ -291,6 +350,66 @@ describe('Deck Context', () => {
             result.current.deleteCategory(1)
         })
         expect(result.current.deckinfo).toEqual(mockDeleteCategory)
+    })
+
+    test('update card categoty, state and amount', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => mockDeckresponse
+        })
+
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('testid')
+        })
+
+        await act(async () => {
+            result.current.updateCard(4,2,0,"sld","sld","1972","1269")
+        })
+
+        expect(result.current.deckinfo).toEqual(mockMoveUpdateCard)
+    })
+
+    test('update card categoty, state and amount', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => mockDeckresponse
+        })
+
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('testid')
+        })
+
+        await act(async () => {
+            result.current.updateCard(4,0,0,"sld","sld","1972","1269")
+        })
+
+        expect(result.current.deckinfo).toEqual(mockUpdateCard)
+    })
+
+    test('remove card', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            status: 200,
+            json: async () => mockDeckresponse
+        })
+
+        const { result } = renderHook(() => useDeck(), { wrapper })
+        
+        await act(async() => {
+            result.current.importDeck('testid')
+        })
+
+        await act(async () => {
+            result.current.removeCard(0, "sld", "1972")
+        })
+
+        expect(result.current.deckinfo).toEqual(mockDeleteCard)
     })
 
 })
