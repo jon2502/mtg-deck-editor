@@ -5,8 +5,6 @@ import { Decksetting, DeckContext } from "@/context/deck_context"
 
 import { useContext } from 'react'
 
-import { searchCard } from '../../services/scryfall/GETCard';
-
 import mockdecklists from '@/__tests__/data/mocklistofdecks.json'
 import mockDeckresponse from '@/__tests__/data/mockgetdeck.json'
 import mockDeck from '@/__tests__/data/mockdeck.json'

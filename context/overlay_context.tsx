@@ -24,7 +24,7 @@ const defaultOverlayContext: OverlayContextType = {
   value: "",
   extra: {
     deckid: "",
-    parentId: "Main Deck",
+    parentId: "",
     oracleid: "",
     set: "",
     collector_number: "",
@@ -33,7 +33,7 @@ const defaultOverlayContext: OverlayContextType = {
   shutdown:() => {}
 }
  
-const OverlayContext = createContext<OverlayContextType>(
+export const OverlayContext = createContext<OverlayContextType>(
   defaultOverlayContext
 );
 
