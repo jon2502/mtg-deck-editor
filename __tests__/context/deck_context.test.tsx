@@ -172,9 +172,7 @@ jest.mock('../../services/scryfall/GETCard', () => ({
 const useDeck = () => useContext(DeckContext)
 
 
-
-describe('Deck Context', () => {
-    
+describe('Deck context default functions and values', () => {
     let wrapper
 
     beforeEach(() => {
@@ -210,14 +208,43 @@ describe('Deck Context', () => {
         })
         expect(result.current.decklist).toEqual([])
     })
+})
+describe('Deck Context', () => {
+});
+    let wrapper
+    let result
+    beforeEach(() => {
+        jest.clearAllMocks();
+
+        global.fetch = jest.fn().mockImplementation((url) => {
+            if (url.includes('localhost:3500/Deck/')) {
+                return Promise.resolve({
+                    ok: true,
+                    status: 200,
+                    json: async () => mockDeckresponse
+                });
+            }
+
+            if (url.includes('localhost:3500/Decks')) {
+                return Promise.resolve({
+                    ok: true,
+                    status: 200,
+                    json: async () => mockdecklists
+                });
+            }
+            throw new Error(`Unexpected fetch URL: ${url}`);
+        })
+        
+        wrapper = ({ children }) => (
+            <Decksetting>{children}</Decksetting>
+        );
+
+        const hook = renderHook(() => useDeck(), { wrapper });
+        result = hook.result;
+    })
+
 
     test('importdeck list should be mock data', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            json: async () => mockdecklists
-        })
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDecks()
         })
@@ -226,13 +253,6 @@ describe('Deck Context', () => {
     })
 
     test('importdeck should be mock data', async () => {        
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -240,41 +260,7 @@ describe('Deck Context', () => {
         expect(result.current.deckinfo).toEqual(mockDeck)
     })
 
-    test('importdeck found no deck should set isloading to false', async () => {        
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: false,
-            status: 404,
-            json: async () => ({
-                error: true,
-                type: 404,
-                message: 'Deck not found',
-                details: `No deck exists with ID: falseID`
-            })
-        })
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
-        await act(async() => {
-            result.current.importDeck('falseid')
-        })
-
-        expect(result.current.deckinfo).toEqual(({
-            name: "",
-            format: "",
-            color: "",
-            _id: "",
-            deck: [],
-            isloading: false
-        }))
-    })
-
     test('import then add to deck', async () => {        
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -287,14 +273,7 @@ describe('Deck Context', () => {
         expect(result.current.deckinfo).toEqual(mockAddedToDeck)
     })
 
-    test('increase amount of existing card', async () => {        
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
+    test('increase amount of existing card', async () => {                
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -313,14 +292,6 @@ describe('Deck Context', () => {
     })
 
     test('add category to deck', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -332,14 +303,6 @@ describe('Deck Context', () => {
     })
 
     test('delete category from deck', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -351,14 +314,6 @@ describe('Deck Context', () => {
     })
 
     test('update card categoty, state and amount', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -371,14 +326,6 @@ describe('Deck Context', () => {
     })
 
     test('update card categoty, state and amount', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -391,14 +338,6 @@ describe('Deck Context', () => {
     })
 
     test('remove card', async () => {
-        global.fetch = jest.fn().mockResolvedValue({
-            ok: true,
-            status: 200,
-            json: async () => mockDeckresponse
-        })
-
-        const { result } = renderHook(() => useDeck(), { wrapper })
-        
         await act(async() => {
             result.current.importDeck('testid')
         })
@@ -410,4 +349,44 @@ describe('Deck Context', () => {
         expect(result.current.deckinfo).toEqual(mockDeleteCard)
     })
 
+describe('Deck Context error handling', () => {
+    
+    let wrapper
+    let result
+    beforeEach(() => {
+        jest.clearAllMocks();
+        wrapper = ({ children }) => (
+            <Decksetting>{children}</Decksetting>
+        );
+
+        const hook = renderHook(() => useDeck(), { wrapper });
+        result = hook.result;
+    })
+
+    test('importdeck found no deck should set isloading to false', async () => {        
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: false,
+            status: 404,
+            json: async () => ({
+                error: true,
+                type: 404,
+                message: 'Deck not found',
+                details: `No deck exists with ID: falseID`
+            })
+        })
+
+        await act(async() => {
+            result.current.importDeck('falseid')
+        })
+
+        expect(result.current.deckinfo).toEqual(({
+            name: "",
+            format: "",
+            color: "",
+            _id: "",
+            deck: [],
+            isloading: false
+        }))
+    })
 })
+
