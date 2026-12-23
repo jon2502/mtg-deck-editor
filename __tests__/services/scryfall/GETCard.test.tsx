@@ -22,6 +22,13 @@ const SplitCardResult = {
     oracleid: "44443716-8356-40cd-a879-35264b29108c" 
 }
 
+import ReversibleCard from '@/__tests__/data/mockreversiblecard.json'
+
+const ReversibleCardResult = {
+    art: "https://cards.scryfall.io/normal/front/4/3/434a3cb4-7226-4909-a8cc-ccc7783ab572.jpg?1783907461",
+    oracleid: "5ff89859-ddfd-48e5-8423-57b3956173ac"
+}
+
 describe('Get specific card', () => {
     beforeEach(() => {
         jest.clearAllMocks();
@@ -56,9 +63,19 @@ describe('Get specific card', () => {
         const result = await searchCard("sos", "329")
         expect(result).toEqual(SplitCardResult);
     })
+
+    it('test getting reversible card', async () => {
+        global.fetch = jest.fn().mockResolvedValue({
+            ok: true,
+            json: async () => ReversibleCard
+        })
+
+        const result = await searchCard("sld", "1972")
+        expect(result).toEqual(ReversibleCardResult);
+    })
 })
 
-describe('Error testing', () => {
+describe('Error handling testing', () => {
     it('card not found', async () => {
         global.fetch = jest.fn().mockResolvedValue({
             "object": "error",

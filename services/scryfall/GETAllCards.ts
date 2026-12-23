@@ -30,11 +30,13 @@ export const searchCards = async (params: SearchParams) => {
         //insert filterd content into url and use encodeURIComponent to encode character of the url
         url = (`https://api.scryfall.com/cards/search?q=${encodeURIComponent(queryString)}${page ? `&page=${page}` : ''}`)
     }
+
     //get all cards that matches search query
     const res = await fetch(url);
     if (res.status === 404) {
         return {
             data: [],
+            total_cards: 0
         };
     }
 
