@@ -50,13 +50,15 @@ jest.mock('../../services/scryfall/GETCard', () => ({
 
 
 describe('Edit deck page', () => {
-  beforeEach(() => {
-    jest.clearAllMocks();
+  const originalFetch = global.fetch;
+  afterEach(() => {
+      global.fetch = originalFetch;
+      jest.clearAllMocks();
   });
   
   it('renders page', async () => {
     (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
-    global.fetch = jest.fn().mockImplementation((url) => {
+    global.fetch = jest.fn().mockImplementation(async (url) => {
       if (url.includes('localhost:3500/Deck/')) {
         return Promise.resolve({
           ok: true,
@@ -74,28 +76,30 @@ describe('Edit deck page', () => {
         throw new Error(`Unexpected fetch URL: ${url}`);
     })
 
-    const mockImportDeck = jest.fn().mockResolvedValue(undefined)
-
-  render(
-    <Overlaysetting>
-    <Decksetting>
-      <Page />
-    </Decksetting>
-    </Overlaysetting>
-  );
+    render(
+      <Overlaysetting>
+      <Decksetting>
+        <Page />
+      </Decksetting>
+      </Overlaysetting>
+    );
   
 
   await waitFor(() => {
-    expect(screen.getByText('modern dragons')).toBeInTheDocument();
-  });
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+  })
 
   await waitFor(() => {
     expect(searchCard).toHaveBeenCalledTimes(5);
   });
+  
 
   await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalledTimes(2)
-    })
+    expect(screen.getByText('modern dragons')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '10' })).toBeInTheDocument();
+  });
+
 
   })
 

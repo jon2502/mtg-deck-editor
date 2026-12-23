@@ -9,7 +9,6 @@ import { useState, useEffect, useRef } from 'react'
 import { searchCards } from '@/services/scryfall/GETAllCards'
 import {ApiError} from "@/global"
 
-
 const page =  () => {
   const {toggleOverlaySettings} = useOverlayContext()
   const {deckinfo, importDeck, resetDeck} = useDeckContext()
@@ -34,11 +33,9 @@ const page =  () => {
 
   const params = useParams<{ id: string}>()
   
-  
   useEffect(() =>{
     const fetchDeck = async () => {
         const response = await importDeck(params.id)
-
         if (response !== undefined) {
             setError(response)
         }
@@ -47,6 +44,7 @@ const page =  () => {
   },[])
 
   useEffect(()=>{
+    if(deckinfo.isloading==true){return}
     setFormat(deckinfo.format)
   },[deckinfo])
 
@@ -92,7 +90,7 @@ const page =  () => {
 
   async function fetchCards() {
     const res = await searchCards({ name, format, color, colorSearchParams, page })
-    if(res.data.length > 0){
+      if(res.data.length > 0){
       var val = Math.ceil(res.total_cards/ 175)
       setTotalpages(val)
       if(val < 10){
@@ -112,6 +110,7 @@ const page =  () => {
     setCards(res.data)
   }
 
+
     function generateBtns(){
     var half = Math.round(btnamount / 2)
     if(page + half >= totalpages){
@@ -127,7 +126,6 @@ const page =  () => {
     for (var i = from; i < end; i++) {
       values.push(i+1);
     }
-
     setBtnarray(values) 
   }
 
