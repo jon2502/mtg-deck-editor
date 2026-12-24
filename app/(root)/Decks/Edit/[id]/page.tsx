@@ -196,7 +196,7 @@ const page =  () => {
     <section>
       <section className='flex justify-center items-center gap-[2.5%]'>
         <div className='w-[45%] h-auto pr-3 pb-2.5'>
-            <div className='mb-3'>
+            <div className='mb-3' data-testid="pagination">
               <button className="navBtn bg-blue-900 mr-1" onClick={() => setPage(1)}>{"<<"}</button>
               <button className="navBtn bg-blue-900 mx-1" onClick={() => setPage(page - 1)}>{"<"}</button>
               {btnarray.map((num)=>(

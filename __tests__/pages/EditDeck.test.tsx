@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { render, screen, waitFor} from '@testing-library/react'
+import { render, screen, waitFor, within} from '@testing-library/react'
 import Page from '../../app/(root)/Decks/Edit/[id]/page'
 
 import { Decksetting } from '@/context/deck_context'
@@ -50,9 +50,7 @@ jest.mock('../../services/scryfall/GETCard', () => ({
 
 
 describe('Edit deck page', () => {
-  const originalFetch = global.fetch;
-  afterEach(() => {
-      global.fetch = originalFetch;
+  beforeEach(() => {
       jest.clearAllMocks();
   });
   
@@ -83,7 +81,6 @@ describe('Edit deck page', () => {
       </Decksetting>
       </Overlaysetting>
     );
-  
 
   await waitFor(() => {
       expect(global.fetch).toHaveBeenCalledTimes(2)
@@ -93,14 +90,15 @@ describe('Edit deck page', () => {
     expect(searchCard).toHaveBeenCalledTimes(5);
   });
   
-
-  await waitFor(() => {
     expect(screen.getByText('modern dragons')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '1' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '10' })).toBeInTheDocument();
-  });
+    const pagination = screen.getByTestId('pagination');
 
-
+    expect(
+      within(pagination).getByRole('button', { name: '1' })
+    ).toBeInTheDocument();
+    expect(
+      within(pagination).getByRole('button', { name: '10' })
+    ).toBeInTheDocument();  
   })
 
   it("no deck found", async () => {
