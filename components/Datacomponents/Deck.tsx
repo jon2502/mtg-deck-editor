@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useOverlayContext } from '@/context/overlay_context'
 import { useDeckContext } from "@/context/deck_context"
-import {category} from "@/global"
+import {Category} from "@/global"
 import CardImage from "@/components/cardImage"
 
 const Deck = () => {
@@ -14,7 +14,7 @@ const Deck = () => {
     return (
     <>
         <div>
-            {deckinfo.deck.map((category: category, index:number)=>(
+            {deckinfo.deck.map((category: Category, index:number)=>(
                 <div key={`${category.parentId != null && category.parentId+"/"}${category.categoryName}`} className={`flex flex-col ${category.parentId != null&& 'ml-3.5'}`}>
                     {category.parentId == null &&
                             <>

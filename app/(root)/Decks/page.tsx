@@ -13,7 +13,7 @@ const page = () => {
   },[])
   
   return (
-    <section>
+    <section data-testid="deck-list">
       {decklist.map((deck: {name:string, format:string, color:string, _id:string}) =>(
         <div key={deck._id} className='m-[1%]'>
           <h1>{deck.name}</h1>
@@ -24,15 +24,13 @@ const page = () => {
               <span>Edit</span>
             </Link>
           </button>
-          <button onClick={()=>toggleOverlaySettings("delete", {deckid:deck._id})}>
+          <button data-testid={`delete-deck-${deck._id}`} onClick={()=>toggleOverlaySettings("delete", {deckid:deck._id})}>
             <span>
               Delete
             </span>
           </button>
         </div>
       ))}
-
-
     </section>
   )
 }

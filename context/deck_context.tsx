@@ -1,14 +1,15 @@
 'use client'
 import { createContext, useContext, useState } from 'react'
-import {Deckinfo, category, ApiError} from "@/global"
+import {DeckListItem, DeckInfo, Category, ApiError} from "@/global"
 import {searchCard} from "@/services/scryfall/GETCard"
 
 
 interface DeckContextType {
-    decklist: Deckinfo[];
-    deckinfo: Deckinfo;
+    decklist: DeckListItem[];
+    deckinfo: DeckInfo;
     importDecks: () => void;
     importDeck: (id:string)  => void;
+    deleteDeck: (id:string) => void;
     resetDeck: () => void;
     addCategory:(categoryName: string, parentId: string) => void;
     deleteCategory: (index:number) => void;
@@ -37,6 +38,7 @@ const deafultDeckContextType: DeckContextType = {
     },
     importDecks:() => {},
     importDeck:() => {},
+    deleteDeck: () => {},
     resetDeck:() => {},
     addCategory:() => {},
     deleteCategory:() => {},
@@ -48,12 +50,12 @@ const deafultDeckContextType: DeckContextType = {
 export const DeckContext = createContext<DeckContextType>(deafultDeckContextType);
 
 export const Decksetting = ({children}: {children: React.ReactNode}) => {
-    const [deckinfo, setDeckinfo] = useState<Deckinfo>(deafultDeckContextType.deckinfo)
-    const [decklist, setDecks] = useState([])
+    const [deckinfo, setDeckinfo] = useState<DeckInfo>(deafultDeckContextType.deckinfo)
+    const [decklist, setDecks] = useState<DeckListItem[]>([])
     const [saved, SetSaved]= useState(true)
 
     // for removing cards
-    function removefunction(category:category, set:string, collectorNumber:string) {
+    function removefunction(category:Category, set:string, collectorNumber:string) {
         return {
         ...category,
         cards:[...category.cards.filter((card)=> `${card.set}${card.collector_number}` !== `${set}${collectorNumber}`)]
@@ -61,7 +63,7 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
     }
 
     // for adding or updating cards
-    function addfunction (category:category, card:{count:number,set:string,collector_number:string, art:string, oracleid:string}) {
+    function addfunction (category:Category, card:{count:number,set:string,collector_number:string, art:string, oracleid:string}) {
         let exists = category.cards.some((cardInDeck)=>
             card.set == cardInDeck.set && card.collector_number == cardInDeck.collector_number
         )
@@ -108,6 +110,25 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
         const response = await fetch (`http://localhost:3500/Decks`)
         const decks = await response.json()
         setDecks(decks)
+    }
+
+    async function deleteDeck(id:string) {
+        const res = await fetch(`http://localhost:3500/Delete/${id}`,{
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+
+        if (!res.ok) {
+            throw new Error("Failed to delete deck");
+        }
+
+        setDecks(currentDecklist => (
+            currentDecklist.filter(deck => deck._id !== id))
+        );
+
+
     }
 
     //imports a single deck
@@ -273,7 +294,7 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
     }
 
     return (
-        <DeckContext.Provider value={{deckinfo, decklist, importDecks, importDeck, resetDeck, addCategory, deleteCategory, addCard, updateCard, removeCard}}>
+        <DeckContext.Provider value={{deckinfo, decklist, importDecks, deleteDeck, importDeck, resetDeck, addCategory, deleteCategory, addCard, updateCard, removeCard}}>
             {children}
         </DeckContext.Provider>
     )

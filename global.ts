@@ -1,20 +1,27 @@
 
-export interface Deckinfo {
+export interface DeckListItem {
+  _id: string;
+  name: string;
+  format: string;
+  color: string;
+}
+
+export interface DeckInfo {
     name: string;
     format: string;
     color: string;
     _id: string;
-    deck: Array<category>;
+    deck: Array<Category>;
     isloading?: boolean 
 }
 
-export interface category {
+export interface Category {
     categoryName: string;
-    cards: Array<card>;
+    cards: Array<Card>;
     parentId?: string;
 }
 
-export interface card {
+export interface Card {
     count: number;
     set:string; 
     collector_number:string;

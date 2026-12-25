@@ -58,6 +58,14 @@ describe('Overlay Context', () => {
         expect(result.current.extra).toEqual({})
     })
 
+    test('if value is allowed add value to the useState', () => {
+        const { result } = renderHook(() => useOverlay(), { wrapper })
+        act(() => result.current.toggleOverlaySettings("create"))
+        expect(result.current.setting).toBeTruthy
+        expect(result.current.value).toEqual("create")
+        expect(result.current.extra).toEqual({})
+    })
+
     test('if value is allowed add value and extra values to the useState', () => {
         const { result } = renderHook(() => useOverlay(), { wrapper })
         act(() => result.current.toggleOverlaySettings("create", {

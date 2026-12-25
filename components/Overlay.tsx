@@ -4,14 +4,14 @@ import { useRouter } from 'next/navigation'
 import { useOverlayContext } from '@/context/overlay_context'
 import { useDeckContext } from "@/context/deck_context"
 import { searchPrintings } from '@/services/scryfall/GETAllPrintings'
-import { category } from '@/global';
+import { Category } from '@/global';
 
 function overlay() {
   const [printings, setPrintings] = useState([])
   const [selectedCard, setselectedCard] = useState("");
   const [selectedcategory, setselectedcategory] = useState(0)
   const {setting, value, extra, shutdown} = useOverlayContext()
-  const {deckinfo, importDecks, addCategory, addCard, updateCard, removeCard} = useDeckContext()
+  const {deckinfo,  deleteDeck, addCategory, addCard, updateCard, removeCard} = useDeckContext()
   const router = useRouter()
 
   async function formAction(formData: FormData){
@@ -61,14 +61,8 @@ function overlay() {
   }
 
   async function deleteFunction(id:string){
-    await fetch(`http://localhost:3500/Delete/${id}`,{
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          }
-    })
+    deleteDeck(id)
     shutdown()
-    importDecks()
   }
 
   // Functions for generating content in the overlay
@@ -80,7 +74,7 @@ function overlay() {
   }
 
   function createCategoryOptions() {
-    return deckinfo.deck.map((category:category, index) => (
+    return deckinfo.deck.map((category:Category, index) => (
         <option key={index} value={index}>{category.categoryName}</option>
       ))
   }
@@ -111,7 +105,7 @@ function overlay() {
   //Logic for 
   if (!setting) {
     return null
-  } else {
+  }
   switch(value){
       case "save":
         return <div>
@@ -200,8 +194,5 @@ function overlay() {
         </div>
     }
   }
-
-  
-}
 
 export default overlay

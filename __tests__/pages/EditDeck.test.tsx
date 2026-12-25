@@ -77,6 +77,7 @@ describe('Edit deck page', () => {
     render(
       <Overlaysetting>
       <Decksetting>
+        
         <Page />
       </Decksetting>
       </Overlaysetting>
@@ -90,15 +91,17 @@ describe('Edit deck page', () => {
     expect(searchCard).toHaveBeenCalledTimes(5);
   });
   
-    expect(screen.getByText('modern dragons')).toBeInTheDocument();
-    const pagination = screen.getByTestId('pagination');
+    await waitFor(() => {
+      expect(screen.getByText('modern dragons')).toBeInTheDocument();
+      const pagination = screen.getByTestId('pagination');
 
-    expect(
-      within(pagination).getByRole('button', { name: '1' })
-    ).toBeInTheDocument();
-    expect(
-      within(pagination).getByRole('button', { name: '10' })
-    ).toBeInTheDocument();  
+      expect(
+        within(pagination).getByRole('button', { name: '1' })
+      ).toBeInTheDocument();
+      expect(
+        within(pagination).getByRole('button', { name: '10' })
+      ).toBeInTheDocument();
+    })
   })
 
   it("no deck found", async () => {
