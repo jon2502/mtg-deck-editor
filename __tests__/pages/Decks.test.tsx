@@ -1,16 +1,25 @@
 import '@testing-library/jest-dom'
 import { render, screen, waitFor, fireEvent } from '@testing-library/react'
 import Page from '@/app/(root)/Decks/page'
-import Navbar from "@/components/Navbar";
 import Overlay from "@/components/Overlay";
+
 import { Decksetting } from "@/context/deck_context"
 import { Overlaysetting } from '@/context/overlay_context'
 
 import mockdecklists from '@/__tests__/data/mocklistofdecks.json'
-import overlay from '@/components/Overlay';
 
 jest.mock('next/navigation');
 
+const clickDeleteButtonAndExpectConfirmation = async () => {
+  const deleteButton = await screen.findByTestId("delete-deck-1");
+  fireEvent.click(deleteButton);
+
+  expect(
+    await screen.findByText(
+      "Are you sure that you want to delete this deck"
+    )
+  ).toBeInTheDocument();
+};
 
 describe('decklist', () => {
   beforeEach(() => {
@@ -45,12 +54,7 @@ describe('decklist', () => {
       </Overlaysetting>
     );
 
-    const deleteButton = await screen.findByTestId("delete-deck-1");
-    fireEvent.click(deleteButton);
-
-    expect(
-      await screen.findByText("Are you sure that you want to delete this deck")
-    ).toBeInTheDocument();
+   await clickDeleteButtonAndExpectConfirmation();
 
     const YesButton = screen.getByText("Yes")
     fireEvent.click(YesButton);
@@ -64,6 +68,33 @@ describe('decklist', () => {
     await waitFor(() => {
       const deckList = screen.getByTestId("deck-list");
       expect(deckList.children.length).toBe(1);
+    });
+  })
+
+    it('keep deck in decklist', async () => {
+    
+    render(
+      <Overlaysetting>
+      <Decksetting>
+        <Overlay/>
+        <Page />
+      </Decksetting>
+      </Overlaysetting>
+    );
+
+   await clickDeleteButtonAndExpectConfirmation();
+
+    const NoButton = screen.getByText("No")
+    fireEvent.click(NoButton);
+    expect(global.fetch).toHaveBeenCalledTimes(1);
+
+    await  waitFor(() => {
+      expect(screen.queryByText('Are you sure that you want to delete this deck')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      const deckList = screen.getByTestId("deck-list");
+      expect(deckList.children.length).toBe(2);
     });
   })
 });

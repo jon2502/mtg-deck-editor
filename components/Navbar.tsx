@@ -13,7 +13,7 @@ function Navbar() {
             </Link>
             <button onClick={()=>toggleOverlaySettings("create")}>
               <span>
-                Create_Test
+                Create New Deck
               </span>
             </button>
           </div>

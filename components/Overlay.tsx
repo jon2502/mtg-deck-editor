@@ -28,8 +28,8 @@ function overlay() {
           })
     })
     .then(res => res.json())
-    .then(data => {
-      router.push(`/Decks/Edit/${data._id}`)
+    .then(id => {
+      router.push(`/Decks/Edit/${id}`)
     })
     shutdown()
   }
@@ -120,14 +120,15 @@ function overlay() {
       case "create":
         return <div className='overlay-display'>
           <div>
-              <form action={formAction}>
+            <form action={formAction}>
               <input type="text" id="name" name="name" required/>
               <select name="format" id="format" required>
                 {createFormatOptions()}
               </select>
               <button type='submit'>
-                Create New Deck
+                Create
               </button>
+              <button onClick={()=>shutdown()}>Cancel</button>
             </form>
           </div>
         </div>
@@ -137,7 +138,7 @@ function overlay() {
           <form action={gencategory}>
             <input type="text" name="categoryname" id="categoryname" />
             <button type='submit'>Create</button>
-            <button onClick={()=>shutdown()}>Cancel</button>
+            <button type="button" onClick={()=>shutdown()}>Cancel</button>
           </form>
         </div>
       case "add-card":

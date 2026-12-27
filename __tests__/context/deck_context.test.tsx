@@ -187,6 +187,7 @@ describe('Deck context default functions and values', () => {
 
     result.current.importDecks();
     result.current.importDeck("test");
+    result.current.deleteDeck("test");
     result.current.resetDeck();
     result.current.addCategory("Test", "123");
     result.current.deleteCategory(0);

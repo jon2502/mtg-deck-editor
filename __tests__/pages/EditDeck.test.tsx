@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom'
-import { render, screen, waitFor, within} from '@testing-library/react'
+import { fireEvent, render, screen, waitFor, within, act} from '@testing-library/react'
 import Page from '../../app/(root)/Decks/Edit/[id]/page'
 
 import { Decksetting } from '@/context/deck_context'
@@ -10,6 +10,8 @@ import {useParams} from 'next/navigation';
 
 import mockDeckresponse from '@/__tests__/data/mockgetdeck.json'
 import mockavailablemoderncards from '@/__tests__/data/mockavailablemoderncards.json'
+import mockavaiablemoderncardswithparams from '@/__tests__/data/mockavaiablemoderncardswithparams.json'
+import mockavailablemoderncardsnewpage from '@/__tests__/data/mockavailablemoderncardsnewpage.json'
 
 jest.mock('next/navigation');
 
@@ -48,7 +50,52 @@ jest.mock('../../services/scryfall/GETCard', () => ({
   }),
 }));
 
-
+const MockFetches = async () => {
+ global.fetch = jest.fn().mockImplementation(async (url) => {
+    if (url.includes('localhost:3500/Deck/')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockDeckresponse
+      });
+    }
+    if (url.includes('localhost:3500/Save')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+      });
+    }
+    if (url.includes('https://api.scryfall.com/cards/search?q=f%3Amodern&page=10')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockavailablemoderncardsnewpage
+      });
+    }
+    if (url.includes('api.scryfall.com/cards/search?q=f%3Amodern&page=1')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockavailablemoderncards
+      });
+    }
+    if (url.includes('api.scryfall.com/cards/search?q=name')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockavaiablemoderncardswithparams
+      });
+    }
+    if (url.includes('api.scryfall.com/cards/search?q=f')) {
+      return Promise.resolve({
+        ok: true,
+        status: 200,
+        json: async () => mockavailablemoderncards
+      });
+    }
+    throw new Error(`Unexpected fetch URL: ${url}`);
+  })
+};
 describe('Edit deck page', () => {
   beforeEach(() => {
       jest.clearAllMocks();
@@ -56,31 +103,12 @@ describe('Edit deck page', () => {
   
   it('renders page', async () => {
     (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
-    global.fetch = jest.fn().mockImplementation(async (url) => {
-      if (url.includes('localhost:3500/Deck/')) {
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          json: async () => mockDeckresponse
-        });
-      }
-      if (url.includes('api.scryfall.com/cards/search')) {
-        return Promise.resolve({
-          ok: true,
-          status: 200,
-          json: async () => mockavailablemoderncards
-        });
-      }
-        throw new Error(`Unexpected fetch URL: ${url}`);
-    })
+    MockFetches()
 
     render(
-      <Overlaysetting>
       <Decksetting>
-        
         <Page />
       </Decksetting>
-      </Overlaysetting>
     );
 
   await waitFor(() => {
@@ -104,7 +132,351 @@ describe('Edit deck page', () => {
     })
   })
 
-  it("no deck found", async () => {
+  it("updates the card list using pagination buttons", async () => {
+    (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })  
+
+    await waitFor(() => {
+      const pagination = screen.getByTestId('pagination');
+      expect(
+        within(pagination).getByRole('button', { name: '10' })
+      ).toBeInTheDocument();
+    })
+
+    const pagination = screen.getByTestId('pagination');
+    const btn10 = within(pagination).getByRole('button', { name: '10' })
+    fireEvent.click(btn10)
+
+    await waitFor(() => {
+      const pagination = screen.getByTestId('pagination');
+      expect(
+        within(pagination).getByRole('button', { name: '6' })
+      ).toBeInTheDocument();
+      expect(
+        within(pagination).getByRole('button', { name: '15' })
+      ).toBeInTheDocument();
+    })
+  
+
+  })
+  it("navigates two pages forward", async () => {
+    (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })  
+
+    await waitFor(() => {
+      const pagination = screen.getByTestId('pagination');
+      expect(
+        within(pagination).getByRole('button', { name: '>' })
+      ).toBeInTheDocument();
+    })
+
+    const pagination = screen.getByTestId('pagination');
+    const nextbtn = within(pagination).getByRole('button', { name: '>' })
+    fireEvent.click(nextbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '2' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+    fireEvent.click(nextbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '3' })
+      ).toHaveClass('bg-amber-900');
+    });
+  })
+
+  it("navigates two pages forward and one page back", async () => {
+        (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })  
+
+    const pagination = screen.getByTestId('pagination');
+
+    const nextbtn = within(pagination).getByRole('button', { name: '>' });
+
+    fireEvent.click(nextbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '2' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+    fireEvent.click(nextbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '3' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+    const backbtn = within(pagination).getByRole('button', { name: '<' });
+
+    fireEvent.click(backbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '2' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+  })
+
+  it("navigates to the last page", async () => {
+        (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })  
+
+    const pagination = screen.getByTestId('pagination');
+
+    const lastbtn = within(pagination).getByRole('button', { name: '>>' });
+
+    fireEvent.click(lastbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '132' })
+      ).toHaveClass('bg-amber-900');
+    });
+  })
+
+  it("navigates to the last page and back to the first page", async () => {
+        (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    )
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })  
+
+    const pagination = screen.getByTestId('pagination');
+
+    const lastbtn = within(pagination).getByRole('button', { name: '>>' });
+    const firstbtn = within(pagination).getByRole('button', { name: '<<' });
+
+    fireEvent.click(lastbtn);
+
+    await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '132' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+    fireEvent.click(firstbtn);
+        await waitFor(() => {
+      expect(
+        within(pagination).getByRole('button', { name: '1' })
+      ).toHaveClass('bg-amber-900');
+    });
+
+  })
+
+  it("applies all search parameters", async () => {
+    (useParams as jest.Mock).mockReturnValue({ id: 'testid' });
+    MockFetches()
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    );
+    await waitFor(() => {
+      expect(screen.queryByText('Loading deck...')).not.toBeInTheDocument();
+    });
+
+    await waitFor(() => {
+      const InitialCardList = screen.getByTestId("card-list");
+      //first card
+      expect(InitialCardList.children[0].children[1].children[0]).toHaveTextContent("+2 Mace")
+      expect(InitialCardList.children[0].children[1].children[1].children[0]).toHaveTextContent("Artifact — Equipment")
+      expect(InitialCardList.children[0].children[1].children[1].children[1]).toHaveTextContent("{1}{W}")
+         
+      //doubledfaced card
+      expect(InitialCardList.children[2].children[1].children[0]).toHaveTextContent("Aang, at the Crossroads // Aang, Destined Savior")
+      expect(InitialCardList.children[2].children[1].children[1].children[0]).toHaveTextContent("Legendary Creature — Human Avatar Ally//Legendary Creature — Avatar Ally")
+      expect(InitialCardList.children[2].children[1].children[1].children[1]).toHaveTextContent("{2}{G}{W}{U}")
+
+      //Last card
+      expect(InitialCardList.children[174].children[1].children[0]).toHaveTextContent("Aerial Volley")
+      expect(InitialCardList.children[174].children[1].children[1].children[0]).toHaveTextContent("Instant")
+      expect(InitialCardList.children[174].children[1].children[1].children[1]).toHaveTextContent("{G}")
+      
+      expect(InitialCardList.children).toHaveLength(175)
+    })
+
+      const ColorSelector = screen.getByRole('combobox');
+      expect(
+      await screen.findByText(
+          "Exactly these colors"
+      )).toBeInTheDocument();
+      
+      expect(ColorSelector).toHaveValue('=');
+
+      const ColorCheckboxes = screen.getAllByRole('checkbox')
+      expect(ColorCheckboxes).toHaveLength(6)
+
+      const nameInput = screen.getByRole('textbox');
+      expect(nameInput).toHaveValue('');
+
+      fireEvent.change(ColorSelector, {
+        target: {value: '<='}
+      })
+
+      fireEvent.click(ColorCheckboxes[2])
+      fireEvent.click(ColorCheckboxes[3])
+
+      jest.useFakeTimers();
+      fireEvent.change(nameInput, {
+        target: {value: 'dragon'}
+      })
+
+      await act(async () => {
+        jest.advanceTimersByTime(500);
+      });
+
+      await waitFor(() => {
+        expect(global.fetch).toHaveBeenCalledTimes(6)
+        const CardList = screen.getByTestId("card-list");
+        expect(CardList.children).toHaveLength(115)
+      })
+  
+  },6000)
+
+  it('updates colors using checkboxes', async () => {
+     MockFetches()
+    
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    );
+    
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })
+
+    await waitFor(() => {
+      expect(searchCard).toHaveBeenCalledTimes(5);
+    });
+
+    const ColorCheckboxes = screen.getAllByRole('checkbox')
+    expect(ColorCheckboxes).toHaveLength(6)
+
+    fireEvent.click(ColorCheckboxes[2])
+    fireEvent.click(ColorCheckboxes[3])
+
+
+
+    fireEvent.click(ColorCheckboxes[5])
+
+    await waitFor(() => {
+      expect(
+        ColorCheckboxes[2]
+      ).not.toBeChecked()
+      expect(
+        ColorCheckboxes[3]
+      ).not.toBeChecked()
+    });
+
+    fireEvent.click(ColorCheckboxes[4])
+    await waitFor(() => {
+      expect(
+        ColorCheckboxes[4]
+      ).toBeChecked()
+    });
+
+    fireEvent.click(ColorCheckboxes[4])
+    await waitFor(() => {
+        ColorCheckboxes.forEach((box) => {
+          expect(box).not.toBeChecked
+        })
+    });
+  })
+
+  it('saves the deck', async () => {
+    MockFetches()
+    
+    render(
+      <Decksetting>
+        <Page />
+      </Decksetting>
+    );
+
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(2)
+    })
+
+    await waitFor(() => {
+      expect(searchCard).toHaveBeenCalledTimes(5);
+    });
+
+    const SaveBtn = await screen.getByText('Save')
+    fireEvent.click(SaveBtn);
+    
+    await waitFor(() => {
+      expect(global.fetch).toHaveBeenCalledTimes(3)
+    })
+
+  })
+
+  it("displays an error when the deck is not found", async () => {
     (useParams as jest.Mock).mockReturnValue({ id: 'falseID' });
 
     global.fetch = jest.fn().mockResolvedValue({
@@ -119,22 +491,16 @@ describe('Edit deck page', () => {
     })
 
     render(
-      <Overlaysetting>
       <Decksetting>
         <Page />
       </Decksetting>
-      </Overlaysetting>
     );
 
     await waitFor(() => {
-      expect(global.fetch).toHaveBeenCalled()
-    })
-    await waitFor(() => {
       expect(screen.getByText('404 Deck not found')).toBeInTheDocument();
       expect(screen.getByText('No deck exists with ID: falseID')).toBeInTheDocument();
-
     });
-  })
-  
 
+    expect(global.fetch).toHaveBeenCalled()
+  })
 })

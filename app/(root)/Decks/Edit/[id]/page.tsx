@@ -56,7 +56,6 @@ const page =  () => {
 
   useEffect(()=>{
     if(deckinfo.isloading==true){return}
-    if(color==""){return}
     fetchCards()
     setPage(1)
   },[colorSearchParams])
@@ -98,9 +97,6 @@ const page =  () => {
       }else{
         setBtnamount(10)
       }
-    } else {
-      setTotalpages(0)
-      setBtnamount(0)
     }
     setCards(res.data);
   }
@@ -197,8 +193,8 @@ const page =  () => {
       <section className='flex justify-center items-center gap-[2.5%]'>
         <div className='w-[45%] h-auto pr-3 pb-2.5'>
             <div className='mb-3' data-testid="pagination">
-              <button className="navBtn bg-blue-900 mr-1" onClick={() => setPage(1)}>{"<<"}</button>
-              <button className="navBtn bg-blue-900 mx-1" onClick={() => setPage(page - 1)}>{"<"}</button>
+              <button className="navBtn bg-blue-900 mr-1" disabled={page == 1} onClick={() => setPage(1)}>{"<<"}</button>
+              <button className="navBtn bg-blue-900 mx-1"  disabled={page == 1} onClick={() => setPage(page - 1)}>{"<"}</button>
               {btnarray.map((num)=>(
                 <button key={num}
                 className={`navBtn mx-1 ${num == page ? 'bg-amber-900' : 'bg-blue-900'}`}
@@ -206,8 +202,8 @@ const page =  () => {
                 onClick={() => setPage(num)}>
                   {num}</button>
               ))}
-              <button className="navBtn bg-blue-900 mx-1" onClick={() => setPage(page + 1)}>{">"}</button>
-              <button className="navBtn bg-blue-900 ml-1" onClick={() => setPage(totalpages)}>{">>"}</button>
+              <button className="navBtn bg-blue-900 mx-1" disabled={page === totalpages}  onClick={() => setPage(page + 1)}>{">"}</button>
+              <button className="navBtn bg-blue-900 ml-1" disabled={page == totalpages} onClick={() => setPage(totalpages)}>{">>"}</button>
             </div>
             <div className='my-2.5'>
               <input

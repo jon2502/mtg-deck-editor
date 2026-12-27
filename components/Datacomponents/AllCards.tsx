@@ -55,7 +55,7 @@ const AllCards = ({cards}: {cards:Card[]}) => {
   } else {
     return(
       <>
-        <div className='grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2.5'>
+        <div className='grid grid-cols-[repeat(auto-fill,minmax(148px,1fr))] gap-2.5' data-testid="card-list">
           {cards.map((card:{oracle_id:string, name:string} & (SingleFaceCard | MultiFaceCard))=>(
             <div key={card.oracle_id}>
               <CardImage art={card.image_uris?.normal ?? card.card_faces?.[0]?.image_uris?.normal} alttext={card.oracle_id}/>
