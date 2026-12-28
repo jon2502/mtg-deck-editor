@@ -36,17 +36,15 @@ const page =  () => {
   useEffect(() =>{
     const fetchDeck = async () => {
         const response = await importDeck(params.id)
-        if (response !== undefined) {
+        
+        if (typeof response === "string") {
+            setFormat(response)
+        } else {
             setError(response)
         }
     }
     fetchDeck()
   },[])
-
-  useEffect(()=>{
-    if(deckinfo.isloading==true){return}
-    setFormat(deckinfo.format)
-  },[deckinfo])
 
   useEffect(()=>{
     if(deckinfo.isloading==true){return}

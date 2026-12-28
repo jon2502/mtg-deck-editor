@@ -8,7 +8,7 @@ interface DeckContextType {
     decklist: DeckListItem[];
     deckinfo: DeckInfo;
     importDecks: () => void;
-    importDeck: (id:string)  => void;
+    importDeck: (id:string)  => Promise<ApiError | string>;
     deleteDeck: (id:string) => void;
     resetDeck: () => void;
     addCategory:(categoryName: string, parentId: string) => void;
@@ -37,7 +37,7 @@ const deafultDeckContextType: DeckContextType = {
         isloading: true
     },
     importDecks:() => {},
-    importDeck:() => {},
+    importDeck: async () => "",
     deleteDeck: () => {},
     resetDeck:() => {},
     addCategory:() => {},
@@ -132,7 +132,7 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
     }
 
     //imports a single deck
-    async function importDeck(id: string): Promise<ApiError | undefined> {
+    async function importDeck(id: string): Promise<ApiError | string> {
         //fetch deck
         try{
             const response = await fetch (`http://localhost:3500/Deck/${id}`)
@@ -159,7 +159,8 @@ export const Decksetting = ({children}: {children: React.ReactNode}) => {
                 }))
             )
             // set the deck state once with all the additional data
-            setDeckinfo({...deck, deck:deckExtraInfo})            
+            setDeckinfo({...deck, deck:deckExtraInfo})
+            return deck.format
         } catch(error)  {
             setDeckinfo(prev => ({
             ...prev,
